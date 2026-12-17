@@ -5,11 +5,6 @@ import { PATH, heightAt } from '../world/terrain'
 import { SUN, FOG } from '../world/Landscape'
 import { tod, todAt, reel, sm, MOON, DUR, CODE, SCENE_H } from './tod'
 import { updateEditor } from './CodeEditor'
-import '@fontsource/cormorant-garamond/500-italic.css'
-import '@fontsource/cormorant-garamond/600.css'
-import '@fontsource/manrope/500.css'
-import '@fontsource/manrope/600.css'
-import '@fontsource/great-vibes/400.css'
 
 const SUN_DAY = SUN.clone(), SUN_SET = new THREE.Vector3(-0.56, -0.05, -0.83).normalize()
 const FOG_DAY = FOG.color.clone(), FOG_DUSK = new THREE.Color('#e0957f'), FOG_NIGHT = new THREE.Color('#7a7f96')
@@ -131,7 +126,7 @@ export function ReelOverlay() {
         <div style={{ font: '600 50px/1.02 "Cormorant Garamond"' }}>she loves flowers…</div>
         <div style={{ font: 'italic 500 31px/1.15 "Cormorant Garamond"', marginTop: 12 }}>so I coded her a garden<br />that never wilts</div>
       </div>
-      <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 22 : 300, left: 0, right: 0, font: '600 17px Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@arpita_techai</div>
+      <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 22 : 300, left: 0, right: 0, font: '600 17px Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@kkchetan3-web</div>
     </div>
   )
 }

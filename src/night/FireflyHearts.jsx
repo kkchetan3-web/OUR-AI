@@ -11,8 +11,8 @@ const MAX_TEXT = 6500, HEART_PTS = 64
 const HEARTS = [[-1.25, 2.9, 6.6, 0.3, 0], [0.55, 3.55, 7.4, 0.32, 1], [-1.55, 0.55, 6.2, 0.24, 2], [1.5, 0.75, 6.6, 0.26, 3],
   [0.15, 3.9, 8.2, 0.24, 4], [-0.6, 0.0, 5.6, 0.19, 5], [0.9, 0.1, 5.9, 0.2, 6], [-2.0, 1.9, 7.8, 0.22, 7]]
 
-/** at night the fireflies gather: small glowing hearts float up, then the words "for you" are written in the air */
-export default function FireflyHearts({ text = 'for you' }) {
+/** at night the fireflies gather: small glowing hearts float up, then the words "my love" are written in the air */
+export default function FireflyHearts({ text = 'my love' }) {
   const { points, geo } = useMemo(() => {
     const N = (MAX_TEXT + HEARTS.length * HEART_PTS) * GHOSTS
     const g = new THREE.BufferGeometry()

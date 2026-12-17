@@ -1,4 +1,3 @@
-import '@fontsource/jetbrains-mono/400.css'
 import { SCENE_H } from './tod'
 
 // the code that types itself under the scene, each file timed to what is on screen
@@ -34,14 +33,14 @@ float star = step(0.9965, hash(floor(dir * 320.0)));
 float moon = smoothstep(0.99955, 0.99962, dot(dir, uMoon));
 sky += star * 4.0 + moon * moonColour;` },
   { file: 'fireflies.js', t0: 14.2, t1: 17.6, code: `// fireflies fly in and write it in the air
-const pts = sampleText("for you", "220px Great Vibes");
+const pts = sampleText("my love", "220px Great Vibes");
 pts.forEach((p, i) => firefly[i].target = p);
 hearts.forEach(h => h.points = heartCurve(64));
 // shader: wander -> curl -> land, leaving a trail
 pos = mix(wander(t), target, g) + curl * sin(g * PI);` },
-  { file: 'for-her.js', t0: 17.8, t1: 19.4, code: `garden.neverWilts = true;
+  { file: 'garden.js', t0: 17.8, t1: 19.4, code: `garden.neverWilts = true;
 
-// comment GARDEN for the full code` },
+// github.com/kkchetan3-web/her-garden-3d` },
 ]
 const KW = /^(const|let|for|of|return|float|vec2|vec3|vec4|if|else|new|true)$/
 function tokens(src) {
@@ -82,10 +81,10 @@ export function CodeEditor() {
     <>
       <style>{CSS}</style>
       <div id="ed">
-        <div className="bar"><i style={{ background: '#ff5f57' }} /><i style={{ background: '#febc2e' }} /><i style={{ background: '#28c840' }} /><span>her-garden — three.js</span></div>
+        <div className="bar"><i style={{ background: '#ff5f57' }} /><i style={{ background: '#febc2e' }} /><i style={{ background: '#28c840' }} /><span>her-garden-3d — three.js</span></div>
         <div id="tabs" />
         <div id="code" />
-        <div id="st"><span className="g">● live</span><span id="stf">JavaScript</span><span id="stl" /><span style={{ marginLeft: 'auto' }}>@arpita_techai</span></div>
+        <div id="st"><span className="g">● live</span><span id="stf">JavaScript</span><span id="stl" /><span style={{ marginLeft: 'auto' }}>@kkchetan3-web</span></div>
       </div>
     </>
   )
