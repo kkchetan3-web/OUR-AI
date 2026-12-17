@@ -125,8 +125,8 @@ The build is fully static, so any static host works:
 
 This project is a personalized, independently maintained version of
 [**Her Garden** by Arpita Tech AI](https://github.com/Argupta99/creative-code-reels/tree/main/her-garden)
-(Instagram: @arpita_techai), used with credit. The original repository does not declare
-a software license; see [NOTICE.md](NOTICE.md) for the full attribution notice.
+(Instagram: @arpita_techai), used with credit under the ISC license declared in the
+original `package.json`. See [NOTICE.md](NOTICE.md) for the full attribution notice.
 
 Third-party libraries keep their own licenses (React, three.js, GSAP, zustand, postprocessing,
 fontsource fonts — see their respective `package.json` / LICENSE files under `node_modules/`).

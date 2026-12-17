@@ -18,11 +18,11 @@ that work.
 ## License status of the original
 
 As of the upstream commit this project was forked from
-(`Argupta99/creative-code-reels@c0c13e0`), the original repository **does not declare an
-open-source license** (no LICENSE file is present). No license is asserted here on the
-original author's behalf. This fork is published for personal/educational use with
-attribution preserved. If you plan to redistribute or use this project beyond personal
-use, obtain permission from the original author.
+(`Argupta99/creative-code-reels@c0c13e0`), the original repository's `package.json`
+declares the **ISC** license, but no LICENSE file is present in the repository.
+This fork retains that declaration (`license: "ISC"` in `package.json`) and preserves
+the original author's credit as required by ISC. If you plan to redistribute this
+project, keep this notice and the author credit intact.
 
 ## Modifications
 
