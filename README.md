@@ -1,20 +1,44 @@
-# 🌸 Her Garden: "she loves flowers… so I coded her a garden that never wilts"
+# 🌸 Her Garden 3D
 
-A 20-second 3D reel made **entirely with code**: React + Three.js (React Three Fiber).
+**A 20-second 3D reel and an interactive garden, made entirely with code** — React + Three.js (React Three Fiber).
+
+She loves flowers… so here is a garden that never wilts:
 
 - The camera spirals down from the sky into a valley of flowers.
 - Golden hour turns into sunset, then a blue night with stars and a rising moon.
 - 950 real flowers (rose, peony, tulip, ranunculus, marigold, lotus, lavender, mogra) each turn into a **glowing night twin**.
-- 200,000 blades of grass grow in tufts.
-- At the end the **fireflies fly in and write "for you"** in the air, with little glowing hearts.
+- Up to 200,000 blades of grass grow in tufts.
+- At the end the **fireflies fly in and write "my love"** in the air, with little glowing hearts.
 
-Made by **[@arpita_techai](https://instagram.com/arpita_techai)**
+Made by **[@kkchetan3-web](https://github.com/kkchetan3-web)** — see [NOTICE](NOTICE.md) for the original author's credit.
 
-## Run it (VS Code)
-You need **Node.js 18+** (https://nodejs.org).
+## Features
+
+- **Interactive garden** (`/`) — cinematic intro flight, scroll / arrow-key / touch journey along a path, cursor-lean camera, click any flower to inspect it (name + Latin name), synthesized nature ambience (no audio files), fullscreen mode.
+- **The reel** (`?reel`) — a deterministic 20-second day-to-night timeline that loops by itself: aerial spiral, golden hour, sunset, moonrise, fireflies writing in the sky.
+- **Code-reel layout** (`?reel&code`) — the scene on top, a self-typing code editor underneath (great for screen recording).
+- **Quality tiers** — `?q=low | medium | high` scales grass, flowers, shadows and post-processing for slower machines.
+- **Reduced motion** — honours `prefers-reduced-motion` across all UI transitions.
+- **Single-file build** — one self-contained HTML file with everything inlined.
+
+## Technologies
+
+| Layer | Choice |
+|---|---|
+| Framework | React 18 + Vite 5 |
+| 3D | three.js, @react-three/fiber, @react-three/drei |
+| Post-processing | @react-three/postprocessing (bloom, vignette, DOF, custom night grade) |
+| State | zustand (UI ↔ 3D bridge) |
+| Animation | GSAP (camera tweens), custom GLSL wind/time-of-day shaders |
+| Typography | self-hosted @fontsource (Cormorant Garamond, Manrope, Great Vibes, JetBrains Mono) |
+| Audio | Web Audio API synthesis (wind, leaves, birdsong — zero audio files) |
+| Export | Python + Playwright + ffmpeg (`render.py`) |
+
+## Run it locally
+
+You need **Node.js 18+** ([nodejs.org](https://nodejs.org)).
 
 ```bash
-cd her-garden
 npm install
 npm run dev
 ```
@@ -28,34 +52,81 @@ Then open one of these in Chrome:
 | http://localhost:5173/ | the interactive garden: scroll to walk, click a flower |
 
 The reel plays by itself and loops every 20 seconds.
-Add `&q=medium` or `&q=low` to the link if your laptop is slow, for example `http://localhost:5173/?reel&code&q=medium`.
+Add `&q=medium` or `&q=low` if your laptop is slow, e.g. `http://localhost:5173/?reel&code&q=medium`.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server with hot reload |
+| `npm start` | same as `npm run dev` |
+| `npm run build` | production build → `dist/` (vendor-split for caching) |
+| `npm run build:single` | one self-contained HTML file → `dist-single/` (fonts inlined) |
+| `npm run preview` | serve the production build locally |
 
 ## Make it yours ✏️
+
 | What to change | Where |
 |---|---|
-| The words the fireflies write | `src/night/FireflyHearts.jsx`, `text = 'for you'` (try her name!) |
-| The POV text at the start | `src/night/Reel.jsx`, `ReelOverlay` |
+| The words the fireflies write | `src/night/FireflyHearts.jsx`, `text = 'my love'` |
+| The POV title at the start | `src/night/Reel.jsx`, `ReelOverlay` |
 | Day/night timing, colours | `src/night/tod.js` (`todAt`) |
 | The camera move (spiral, orbits) | `src/night/Reel.jsx`, `camPose` |
 | The code that types under the video | `src/night/CodeEditor.jsx`, `SNIPS` |
 | The flowers | `public/night/daynight-atlas.png` (each flower: day image + night twin) |
+| The watermark | `src/night/Reel.jsx` and `src/night/CodeEditor.jsx` (`@kkchetan3-web`) |
 
 ## Export it as an MP4 (optional)
+
 Keep `npm run dev` running, then in a second terminal:
+
 ```bash
 pip install playwright imageio-ffmpeg
 playwright install chromium
 python render.py
 ```
+
 You get `her_garden_reel.mp4` (1080×1920, 30 fps).
 
-## Files
-- `src/night/`: the reel
-  - `Reel.jsx`: camera, timeline and titles
-  - `tod.js`: time of day
-  - `DayNightFlowers.jsx`: the day flowers and their night twins
-  - `RealGrass.jsx`: the grass
-  - `FireflyHearts.jsx`: the fireflies, hearts and "for you"
-  - `NightGrade.jsx`: the moonlight colour grade
-  - `CodeEditor.jsx`: the typing code
-- `src/world/`, `src/garden/`: the valley (terrain, sky, sprites, photo flowers)
+## Project structure
+
+```
+├── index.html            # shell, meta tags, first-paint splash
+├── vite.config.js        # dev server + normal/single-file builds
+├── render.py             # Playwright/ffmpeg MP4 exporter
+├── public/
+│   ├── garden/atlas.webp # photo-flower sprite atlas
+│   └── night/            # day & night flower atlases
+└── src/
+    ├── main.jsx          # entry, all font imports
+    ├── App.jsx           # Canvas + overlays, boot splash
+    ├── World.jsx         # scene assembly + quality tiers
+    ├── store.js          # zustand: UI ↔ 3D shared state
+    ├── styles.css        # UI styling (glass pills, focus card, hints)
+    ├── camera/           # interactive camera director (scroll/drag/click)
+    ├── creatures/        # butterflies, rabbits, bees
+    ├── flowers/          # hand-built 3D species + layout
+    ├── garden/           # photo-flower cards
+    ├── night/            # the reel: timeline, night grade, fireflies,
+    │                     #   grass, day/night flowers, code editor
+    ├── shaders/          # wind uniforms
+    ├── ui/               # interactive overlay (sound, fullscreen, focus card)
+    └── world/            # terrain, sky, clouds, atmosphere, sprites
+```
+
+## Deployment
+
+The build is fully static, so any static host works:
+
+- **GitHub Pages** — `npm run build`, publish `dist/` (or use `npm run build:single` and publish the single HTML file; set `base: './'` in `vite.config.js` if deploying to a sub-path).
+- **Vercel / Netlify** — build command `npm run build`, output directory `dist`.
+
+## Licensing & attribution
+
+This project is a personalized, independently maintained version of
+[**Her Garden** by Arpita Tech AI](https://github.com/Argupta99/creative-code-reels/tree/main/her-garden)
+(Instagram: @arpita_techai), used with credit. The original repository does not declare
+a software license; see [NOTICE.md](NOTICE.md) for the full attribution notice.
+
+Third-party libraries keep their own licenses (React, three.js, GSAP, zustand, postprocessing,
+fontsource fonts — see their respective `package.json` / LICENSE files under `node_modules/`).
