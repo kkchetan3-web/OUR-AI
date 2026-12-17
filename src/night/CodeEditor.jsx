@@ -97,7 +97,7 @@ function node(id) {
   if (!el || !el.isConnected) el = nodes[id] = document.getElementById(id)
   return el
 }
-let lastTabKey = -1
+let lastTabKey = -1, lastTabsEl = null
 
 export function updateEditor(t) {
   const code = node('code')
@@ -105,10 +105,11 @@ export function updateEditor(t) {
   let k = 0
   for (let i = 0; i < SNIPS.length; i++) if (t >= SNIPS[i].t0) k = i
   const S = SNIPS[k]
-  if (k !== lastTabKey) {   // tab bar only changes when the active snippet changes
+  const tabs = node('tabs')
+  if (tabs && (k !== lastTabKey || tabs !== lastTabsEl)) {   // tab bar only changes when the active snippet (or the element) changes
     lastTabKey = k
-    const tabs = node('tabs')
-    if (tabs) tabs.innerHTML = SNIPS.slice(Math.max(0, k - 3), k + 1).map((s) => `<div class="${s === S ? 'on' : 'done'}">${s.file}</div>`).join('')
+    lastTabsEl = tabs
+    tabs.innerHTML = SNIPS.slice(Math.max(0, k - 3), k + 1).map((s) => `<div class="${s === S ? 'on' : 'done'}">${s.file}</div>`).join('')
   }
   const n = Math.floor(S.chars * Math.min(1, Math.max(0, (t - S.t0) / (S.t1 - S.t0))))
   let left = n, html = ''

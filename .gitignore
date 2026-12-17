@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-single/
+
+# video exporter artifacts
+frames/
+*.mp4
+
+# editor / OS
+.DS_Store
+*.local
+.idea/
+.vscode/

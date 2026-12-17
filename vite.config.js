@@ -5,6 +5,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 // `npm run build:single` -> one self-contained HTML file (font inlined)
 export default defineConfig(({ mode }) => ({
   plugins: [react(), ...(mode === 'single' ? [viteSingleFile()] : [])],
+  server: { allowedHosts: true },   // accept the Arena preview host (and any LAN host)
   build: {
     assetsInlineLimit: mode === 'single' ? 100_000_000 : 4096,
     rollupOptions: mode === 'single' ? {} : {
