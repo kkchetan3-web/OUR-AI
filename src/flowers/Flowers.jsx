@@ -69,6 +69,5 @@ export default function Flowers({ density = 1 }) {
       return mesh
     })
   }, [density])
-  console.info('[valley] 3D flowers:', meshes.reduce((a, m) => a + m.count, 0))
   return <group>{meshes.map((m, i) => <primitive key={i} object={m} />)}</group>
 }

@@ -90,13 +90,26 @@ export function CodeEditor() {
   )
 }
 
+/** cached editor nodes — looked up once, re-queried if React remounts them */
+const nodes = {}
+function node(id) {
+  let el = nodes[id]
+  if (!el || !el.isConnected) el = nodes[id] = document.getElementById(id)
+  return el
+}
+let lastTabKey = -1
+
 export function updateEditor(t) {
-  const code = document.getElementById('code')
+  const code = node('code')
   if (!code) return
   let k = 0
   for (let i = 0; i < SNIPS.length; i++) if (t >= SNIPS[i].t0) k = i
   const S = SNIPS[k]
-  document.getElementById('tabs').innerHTML = SNIPS.slice(Math.max(0, k - 3), k + 1).map((s) => `<div class="${s === S ? 'on' : 'done'}">${s.file}</div>`).join('')
+  if (k !== lastTabKey) {   // tab bar only changes when the active snippet changes
+    lastTabKey = k
+    const tabs = node('tabs')
+    if (tabs) tabs.innerHTML = SNIPS.slice(Math.max(0, k - 3), k + 1).map((s) => `<div class="${s === S ? 'on' : 'done'}">${s.file}</div>`).join('')
+  }
   const n = Math.floor(S.chars * Math.min(1, Math.max(0, (t - S.t0) / (S.t1 - S.t0))))
   let left = n, html = ''
   for (const [c, v] of S.tok) {
@@ -108,6 +121,7 @@ export function updateEditor(t) {
   const lines = (html + blink).split('\n')
   const VIS = 9, first = Math.max(0, lines.length - VIS)
   code.innerHTML = lines.slice(first).map((l, i) => `<div class="ln"><span class="n">${first + i + 1}</span><span>${l}</span></div>`).join('')
-  document.getElementById('stf').textContent = S.file.endsWith('.glsl') ? 'GLSL' : 'JavaScript'
-  document.getElementById('stl').textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].replace(/<[^>]+>/g, '').length + 1}`
+  const stf = node('stf'), stl = node('stl')
+  if (stf) stf.textContent = S.file.endsWith('.glsl') ? 'GLSL' : 'JavaScript'
+  if (stl) stl.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].replace(/<[^>]+>/g, '').length + 1}`
 }

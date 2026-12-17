@@ -121,21 +121,29 @@ export function ReelOverlay() {
     <div id="reel-ov" style={{ position: 'fixed', left: 0, right: 0, top: 0, height: CODE ? SCENE_H : '100%', overflow: 'hidden', pointerEvents: 'none', color: '#fff', textAlign: 'center' }}>
       <div id="r-clock" style={{ position: 'absolute', top: 60, left: 0, right: 0, font: '600 15px Manrope', letterSpacing: 5, opacity: 0, textShadow: '0 1px 8px rgba(0,0,0,.4)' }} />
       <div id="r-shade" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 520, background: 'linear-gradient(rgba(45,18,4,.42), rgba(45,18,4,.18) 55%, transparent)', opacity: 0 }} />
-      <div id="r-title" style={{ position: 'absolute', top: 150, left: 40, right: 40, textShadow: sh, opacity: 0 }}>
+      <div id="r-title" style={{ position: 'absolute', top: 'min(150px, 18vh)', left: 40, right: 40, textShadow: sh, opacity: 0 }}>
         <div style={{ font: '600 15px Manrope', letterSpacing: 6, opacity: 0.9, marginBottom: 14 }}>POV</div>
-        <div style={{ font: '600 50px/1.02 "Cormorant Garamond"' }}>she loves flowers…</div>
-        <div style={{ font: 'italic 500 31px/1.15 "Cormorant Garamond"', marginTop: 12 }}>so I coded her a garden<br />that never wilts</div>
+        <div style={{ font: '600 clamp(32px, 7vw, 50px)/1.02 "Cormorant Garamond"' }}>she loves flowers…</div>
+        <div style={{ font: 'italic 500 clamp(20px, 4.4vw, 31px)/1.15 "Cormorant Garamond"', marginTop: 12 }}>so I coded her a garden<br />that never wilts</div>
       </div>
       <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 22 : 300, left: 0, right: 0, font: '600 17px Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@kkchetan3-web</div>
     </div>
   )
 }
+/** cached overlay nodes — looked up once, re-queried if React remounts them */
+const nodes = {}
+function node(id) {
+  let el = nodes[id]
+  if (!el || !el.isConnected) el = nodes[id] = document.getElementById(id)
+  return el
+}
 export function updateOverlay(t) {
-  const $ = (id) => document.getElementById(id)
   updateEditor(t)
-  if (!$('r-clock')) return
+  const clock = node('r-clock')
+  if (!clock) return
   const mins = 17 * 60 + 40 + Math.round(sm(0, DUR, t) * 230)          // 17:40 -> 21:30
-  $('r-clock').textContent = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}  ${t < 10 ? '☀' : '☾'}`
-  $('r-clock').style.opacity = sm(5, 6, t) * 0.85 * (1 - sm(15.5, 16.5, t))
-  $('r-title').style.opacity = $('r-shade').style.opacity = sm(0.05, 0.45, t) * (1 - sm(5.2, 6.0, t))
+  clock.textContent = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}  ${t < 10 ? '☀' : '☾'}`
+  clock.style.opacity = sm(5, 6, t) * 0.85 * (1 - sm(15.5, 16.5, t))
+  const title = node('r-title'), shade = node('r-shade')
+  if (title) title.style.opacity = shade.style.opacity = sm(0.05, 0.45, t) * (1 - sm(5.2, 6.0, t))
 }

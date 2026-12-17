@@ -231,7 +231,6 @@ export function SpriteFlowers({ count = 360000 }) {
     const mat = new THREE.ShaderMaterial({ vertexShader: spriteFlowerVert, fragmentShader: spriteFlowerFrag, uniforms: { ...windUniforms, ...spriteUniforms } })
     const p = new THREE.Points(g, mat)
     p.frustumCulled = false
-    console.info('[garden] sprite flowers:', n)
     return p
   }, [count])
   return <primitive object={pts} />

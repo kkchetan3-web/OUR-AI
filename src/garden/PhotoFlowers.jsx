@@ -278,7 +278,6 @@ export default function PhotoFlowers({ quality = 'high' }) {
       uLight: { value: new THREE.Color('#ffe7c4').multiplyScalar(1.02) }, // warm golden-hour grade
       uGlow: { value: new THREE.Color('#ffb060').multiplyScalar(0.9) },
     }
-    console.info('[garden] photo cards:', cards.length, ' 3D stems:', stems.length)
     return { cards: cardMesh(cards, tex, uniforms), stems: stemMesh(stems, uniforms) }
   }, [tex, quality])
   useEffect(() => () => setHeads('photo', []), [])

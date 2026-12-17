@@ -10,19 +10,25 @@ const Icon = {
 export default function Overlay() {
   const { started, scrolled, focus, sound, set } = useValley()
   const toggleSound = () => { setAmbience(!sound); set({ sound: !sound }) }
-  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())
+  const toggleFull = () => {
+    // requestFullscreen returns a promise that can reject (e.g. embedded frames) — swallow it
+    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
+    p?.catch?.(() => {})
+  }
 
   return (
     <div className="ui">
       <header className="bar">
-        <span className="brand">Where flowers dream<small>Step into a world that blooms with life</small></span>
-        <nav>
+        <span className="brand">Her Garden<small>Where flowers dream</small></span>
+        <nav aria-label="Garden controls">
           <button className="pill" onClick={toggleSound} aria-pressed={sound} title="Nature sounds">
             {sound ? Icon.soundOn : Icon.soundOff}<span>{sound ? 'Sound on' : 'Sound off'}</span>
           </button>
           <button className="pill icon" onClick={toggleFull} aria-label="Fullscreen" title="Fullscreen">{Icon.full}</button>
         </nav>
       </header>
+
+      <p className="sr-only">Use the scroll wheel, arrow keys, or a two-finger drag to move through the garden. Click or tap a flower to inspect it.</p>
 
       <div className={`scroll-hint ${started && scrolled < 0.02 && !focus ? 'on' : ''}`}>
         <span className="track"><span className="dot" /></span>
@@ -31,7 +37,7 @@ export default function Overlay() {
 
       <div className="journey" aria-hidden="true"><span style={{ transform: `scaleY(${scrolled})` }} /></div>
 
-      <div className={`focus-card ${focus ? 'on' : ''}`}>
+      <div className={`focus-card ${focus ? 'on' : ''}`} role="status" aria-live="polite">
         {focus && (
           <>
             <strong>{focus.name}</strong>
