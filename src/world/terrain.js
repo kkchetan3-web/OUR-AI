@@ -1,6 +1,8 @@
 // The garden's ground: almost flat, with only a gentle natural roll, stretching to the horizon.
 // Everything that stands on the ground (flowers, grass, rabbits, the camera) reads heightAt().
+// Two ponds (pond.js) carve gentle bowls into that floor.
 import * as THREE from 'three'
+import { pondDip, pondMask } from './pond'
 
 export function rng(seed) {
   let a = seed >>> 0
@@ -55,12 +57,12 @@ export function distToPathFast(x, z) {
   return Math.sqrt(b)
 }
 
-/** nearly flat: a few centimetres of texture and a very gentle roll — no hills */
+/** nearly flat: a few centimetres of texture and a very gentle roll — no hills — then the ponds dip down */
 export function heightAt(x, z) {
-  return (fbm(x * 0.035, z * 0.035) - 0.5) * 0.9 + (noise2(x * 0.4, z * 0.4) - 0.5) * 0.06
+  return (fbm(x * 0.035, z * 0.035) - 0.5) * 0.9 + (noise2(x * 0.4, z * 0.4) - 0.5) * 0.06 - pondDip(x, z)
 }
 
-/** under the flowers: rich dark green with earthy patches */
+/** under the flowers: rich dark green with earthy patches; pond bottoms turn to mud */
 export function groundColor(x, z, h, out = new THREE.Color()) {
   const n = fbm(x * 0.12 + 7, z * 0.12)
   out.setRGB(0.16 + 0.1 * n, 0.32 + 0.12 * n, 0.08 + 0.04 * n, THREE.SRGBColorSpace)
@@ -70,8 +72,11 @@ export function groundColor(x, z, h, out = new THREE.Color()) {
     const d = driftAt(x, z)
     out.lerp(DRIFT_PALETTE[d.idx], (0.25 + 0.4 * d.amount) * far)
   }
+  const pm = pondMask(x, z)
+  if (pm > 0) out.lerp(MUD, Math.min(1, pm * 1.3))
   return out
 }
+const MUD = new THREE.Color('#2e2418')
 
 /** single-colour drifts of flowers, like a planted garden */
 export const DRIFT_PALETTE = ['#d8321e', '#ee7aa0', '#8a6ad2', '#f3d24a', '#f1eef6', '#5a7fe0', '#e85a8a', '#f2922a'].map((h) => new THREE.Color(h))

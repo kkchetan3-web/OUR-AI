@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { SPECIES, SPECIES_KEYS } from './geometry'
+import { SPECIES, SPECIES_KEYS } from './species'
 import { layoutFlowers } from './layout'
 import { windUniforms, windGLSL } from '../shaders/wind'
 import { setHeads } from '../store'

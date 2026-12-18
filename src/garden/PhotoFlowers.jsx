@@ -15,6 +15,7 @@ import * as THREE from 'three'
 import atlas from '../garden-atlas.json'
 import { windUniforms, windGLSL } from '../shaders/wind'
 import { rng, noise2, heightAt, distToPathFast, PATH } from '../world/terrain'
+import { pondMask } from '../world/pond'
 import { SUN, FOG } from '../world/Landscape'
 import { setHeads } from '../store'
 
@@ -50,6 +51,7 @@ function plantGarden(q) {
     const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r
     const dp = distToPathFast(x, z)
     if (dp < 0.5) continue
+    if (pondMask(x, z) > 0.3) continue
     // species drifts: poppies and cosmos each grow in their own soft patches
     const fp = noise2(x * 0.085 + 11.3, z * 0.085 - 4.1), fc = noise2(x * 0.085 - 27.7, z * 0.085 + 19.2)
     const wp = smooth(0.38, 0.62, fp), wc = smooth(0.4, 0.64, fc)
@@ -108,6 +110,7 @@ function plantGarden(q) {
     const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r
     const dp = distToPathFast(x, z)
     if (dp < 0.4) continue
+    if (pondMask(x, z) > 0.3) continue
     const fp = noise2(x * 0.085 + 11.3, z * 0.085 - 4.1), fc = noise2(x * 0.085 - 27.7, z * 0.085 + 19.2)
     const pick = R()
     const n = fp > 0.5 && pick < 0.7 ? 'leaf_poppy' : fc > 0.5 && pick < 0.7 ? 'leaf_cosmos' : R() < 0.55 ? 'leaf_broad' : 'leaf_stem'

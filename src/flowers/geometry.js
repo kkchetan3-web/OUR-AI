@@ -7,7 +7,7 @@ import * as THREE from 'three'
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const HEAD = 1.6 // storybook proportions: generous blooms
 
-class Builder {
+export class Builder {
   constructor(height) {
     this.H = height
     this.pos = []

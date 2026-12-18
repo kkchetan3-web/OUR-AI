@@ -14,7 +14,10 @@ Made by **[@kkchetan3-web](https://github.com/kkchetan3-web)** — see [NOTICE](
 
 ## Features
 
-- **Interactive garden** (`/`) — cinematic intro flight, scroll / arrow-key / touch journey along a path, cursor-lean camera, click any flower to inspect it (name + Latin name), synthesized nature ambience (no audio files), fullscreen mode.
+- **Interactive garden** (`/`) — cinematic intro flight, scroll / arrow-key / touch journey along a path, cursor-lean camera, synthesized nature ambience (no audio files), fullscreen mode.
+- **Flower database** — 60 species (jasmine, mogra, hibiscus, marigold, dahlia, lotus and every other bloom in the garden) with **English + Konkani names** (Devanagari and transliteration), botanical name and where the flower is found. Click any bloom: a **white outline** rings the exact flower you picked and a detail card opens with its names and regions. Konkani names follow Goan usage as recorded by public Konkani teaching sites (konkanilearn.com, flowersnames.info, konkani.net, whatiscalled.com).
+- **Ponds with lotuses** — two still ponds carved into the valley floor, rippling water, lily pads, instanced lotuses and blue water lilies (all clickable, of course).
+- **Stroll mode** — press *Stroll the garden* to leave the path: an on-screen **joystick** (or `W A S D` / arrow keys) moves a **3D character** — her or him, clothed in kurta or shirt — anywhere in the garden, with **first-person and third-person** views.
 - **The reel** (`?reel`) — a deterministic 24-second day-to-night timeline with a press-to-play gate: aerial spiral, golden hour, sunset, moonrise, fireflies writing in the sky, then a letter at the end.
 - **Code-reel layout** (`?reel&code`) — the scene on top, a self-typing code editor underneath (great for screen recording).
 - **Quality tiers** — `?q=low | medium | high` scales grass, flowers, shadows and post-processing for slower machines.
@@ -106,15 +109,17 @@ You get `her_garden_reel.mp4` (1080×1920, 30 fps). The exporter caches frames i
     ├── World.jsx         # scene assembly + quality tiers
     ├── store.js          # zustand: UI ↔ 3D shared state
     ├── styles.css        # UI styling (glass pills, focus card, hints)
-    ├── camera/           # interactive camera director (scroll/drag/click)
+    ├── camera/           # interactive camera director (scroll/drag/click + walk mode)
+    ├── character/        # stroll mode: walk state + clothed 3D character
     ├── creatures/        # butterflies, rabbits, bees
-    ├── flowers/          # hand-built 3D species + layout
-    ├── garden/           # photo-flower cards
+    ├── data/             # flower database: English + Konkani + regions
+    ├── flowers/          # hand-built 3D species (storybook + Goa) + layout
+    ├── garden/           # photo-flower cards + white click-outline ring
     ├── night/            # the reel: timeline, night grade, fireflies,
     │                     #   grass, day/night flowers, code editor
     ├── shaders/          # wind uniforms
-    ├── ui/               # interactive overlay (sound, fullscreen, focus card)
-    └── world/            # terrain, sky, clouds, atmosphere, sprites
+    ├── ui/               # overlay: sound, fullscreen, focus card, joystick
+    └── world/            # terrain, ponds, sky, clouds, atmosphere, sprites
 ```
 
 ## Deployment

@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { tod, MOON, NIGHT_TINT } from '../night/tod'
 import { heightAt, groundColor, rng, fbm, noise2, NEAR, PATH, distToPathFast, driftAt, DRIFT_PALETTE, DETAIL_BAND } from './terrain'
+import { pondMask } from './pond'
 import { windUniforms, windGLSL } from '../shaders/wind'
 
 // golden hour: a low sun ahead and to the left of the walk, so flowers are backlit like the reference photos
@@ -100,6 +101,7 @@ export function Grass({ count = 140000 }) {
     for (let tries = 0; n < count && tries < count * 4; tries++) {
       const pp = PATH.getPointAt(R())
       const x = pp.x + (R() - 0.5) * 2 * (DETAIL_BAND + 3), z = pp.z + (R() - 0.5) * 3
+      if (pondMask(x, z) > 0.3) continue
       off.set([x, heightAt(x, z) - 0.02, z, R() * Math.PI], n * 4)
       shp.set([0.14 + R() * 0.26, 0.03 + R() * 0.022, R()], n * 3)
       n++
@@ -201,6 +203,7 @@ export function SpriteFlowers({ count = 360000 }) {
       const x = base.x + Math.cos(ang) * rad, z = base.z + Math.sin(ang) * rad
       const dp = distToPathFast(x, z)
       if (dp < 4) continue
+      if (pondMask(x, z) > 0.3) continue
       if (dp < 9 && R() < 0.6) continue // close to the lens the photo flowers and 3D flowers do the work
       const dr = driftAt(x, z)
       let si
@@ -282,6 +285,7 @@ export function LeafSprites({ count = 220000 }) {
       const base = PATH.getPointAt(R())
       const x = base.x + Math.cos(ang) * rad, z = base.z + Math.sin(ang) * rad
       if (distToPathFast(x, z) < 1.0) continue
+      if (pondMask(x, z) > 0.3) continue
       const h = 0.05 + Math.pow(R(), 1.4) * 0.75
       pos.set([x, heightAt(x, z) + h, z], n * 3)
       leaf.set([0.09 + R() * 0.16, R() * 6.28, R() * (0.4 + 0.6 * h), h], n * 4)

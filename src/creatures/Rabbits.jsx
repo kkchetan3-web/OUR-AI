@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { heightAt, rng, PATH, distToPath } from '../world/terrain'
+import { pondMask } from '../world/pond'
 import { live } from '../store'
 
 const FURS = [
@@ -58,7 +59,7 @@ function Rabbit({ seed, t0 }) {
     } else {
       const a = R() * Math.PI * 2, d = 1.5 + R() * 3.5
       gx = st.home.x + Math.cos(a) * d; gz = st.home.y + Math.sin(a) * d
-      if (distToPath(gx, gz) > 6) { gx = st.home.x; gz = st.home.y }
+      if (distToPath(gx, gz) > 6 || pondMask(gx, gz) > 0.25) { gx = st.home.x; gz = st.home.y }
     }
     st.goal.set(gx, gz)
   }

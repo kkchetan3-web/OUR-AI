@@ -37,6 +37,11 @@ This version adds/changes:
 - Documentation (README, this notice)
 - Reel playback: press-to-play gate, single-run 24 s timeline with "bloom again" replay,
   and an end-of-reel letter that rises after the fireflies finish writing
+- Garden expansion: 60-species flower database with English + Konkani names and regions
+  (Konkani forms compiled from public Konkani teaching sites — konkanilearn.com,
+  flowersnames.info, konkani.net, whatiscalled.com), white click-outline + bilingual
+  detail card, ponds with lotuses and water lilies, and a stroll mode (on-screen
+  joystick / WASD, clothed male & female character, first- and third-person views)
 
 ## Third-party dependencies
 

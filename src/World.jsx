@@ -2,6 +2,9 @@ import { useFrame } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette, DepthOfField } from '@react-three/postprocessing'
 import { useRef } from 'react'
 import { Terrain, Grass, SpriteFlowers, LeafSprites, SpriteScale, Sky, Clouds, SUN, FOG } from './world/Landscape'
+import Ponds from './world/Ponds'
+import Character from './character/Character'
+import SelectionRing from './garden/SelectionRing'
 import { Pollen, DriftingPetals, LightRays } from './world/Atmosphere'
 import Flowers from './flowers/Flowers'
 import PhotoFlowers from './garden/PhotoFlowers'
@@ -72,6 +75,7 @@ export default function World({ quality = 'high' }) {
       <Sky />
       <Clouds />
       <Terrain />
+      <Ponds />
       <Grass count={REEL ? Math.round(q.grass * 0.5) : q.grass} />
       {REEL && !location.search.includes('nog') && <RealGrass />}
       <LeafSprites count={q.leaves} />
@@ -84,7 +88,7 @@ export default function World({ quality = 'high' }) {
       <Pollen />
       <DriftingPetals />
       <LightRays />
-      {REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
+      {REEL ? <><ReelDriver /><ReelCamera /></> : <><CameraDirector /><Character /><SelectionRing /></>}
       {REEL && <DayNightFlowers />}
       <NightFlowers />
       <Fireflies />
