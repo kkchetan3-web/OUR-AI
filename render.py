@@ -1,7 +1,7 @@
 import sys, os, time, subprocess, shutil
 from playwright.sync_api import sync_playwright
 import imageio_ffmpeg
-FPS, DUR = 30, 20
+FPS, DUR = 30, 24
 # start the site first (npm run dev), then: python render.py
 # needs: pip install playwright imageio-ffmpeg && playwright install chromium
 PORT = os.environ.get('PORT', '5173')
@@ -9,7 +9,15 @@ JOBS = [(f'http://localhost:{PORT}/?reel&code&render&q=high', 'her_garden_reel.m
 ff = imageio_ffmpeg.get_ffmpeg_exe()
 for url, name in JOBS:
     HERE = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(HERE, 'frames'); os.makedirs(out, exist_ok=True)
+    out = os.path.join(HERE, 'frames')
+    meta = f'{FPS}x{DUR}'
+    if os.path.isdir(out):   # the cache skips existing frames — never reuse another timeline's
+        try:
+            with open(os.path.join(out, '.meta')) as fh: ok = fh.read().strip() == meta
+        except OSError: ok = False
+        if not ok: shutil.rmtree(out)
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, '.meta'), 'w') as fh: fh.write(meta)
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--ignore-gpu-blocklist', '--enable-gpu'])   # on a laptop without a GPU add: '--use-angle=swiftshader', '--enable-unsafe-swiftshader'
         pg = b.new_page(viewport={'width': 720, 'height': 1280}, device_scale_factor=1.5)

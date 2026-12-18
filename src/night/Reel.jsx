@@ -3,12 +3,17 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { PATH, heightAt } from '../world/terrain'
 import { SUN, FOG } from '../world/Landscape'
-import { tod, todAt, reel, sm, MOON, DUR, CODE, SCENE_H } from './tod'
+import { tod, todAt, reel, sm, MOON, DUR, CODE, SCENE_H, RENDER } from './tod'
 import { updateEditor } from './CodeEditor'
+import { usePlayer } from './player'
 
 const SUN_DAY = SUN.clone(), SUN_SET = new THREE.Vector3(-0.56, -0.05, -0.83).normalize()
 const FOG_DAY = FOG.color.clone(), FOG_DUSK = new THREE.Color('#e0957f'), FOG_NIGHT = new THREE.Color('#7a7f96')
 export { DUR }
+
+/** the letter that rises at the end — edit the text here */
+const LETTER = "My love — I couldn't give you a garden that lasts forever, so I grew one in code instead. Every petal here blooms for you — and none of it will ever wilt."
+const LETTER_SIGN = 'yours, always'
 
 /** sets the sun, fog and the time-of-day uniforms for a given moment */
 export function applyTime(t, scene) {
@@ -91,12 +96,21 @@ export function ReelDriver() {
     }
     window.__moon = MOON; window.__cam = camera
     window.reelReady = true
-    // in the browser the reel plays by itself and loops; ?render hands the clock to the exporter (render.py)
+    // browser: gated behind a play button, runs once, then holds the final frame (letter + replay).
+    // ?render hands the clock to the exporter (render.py), which drives setTime itself.
     let raf = 0
-    if (!new URLSearchParams(window.location.search).has('render')) {
-      const start = performance.now()
-      const loop = () => { window.setTime(((performance.now() - start) / 1000) % DUR); raf = requestAnimationFrame(loop) }
-      raf = requestAnimationFrame(loop)
+    if (!RENDER) {
+      window.setTime(0)   // poster frame behind the play button
+      const tick = () => {
+        const p = usePlayer.getState()
+        if (p.phase === 'playing') {
+          const t = (performance.now() - p.startedAt) / 1000
+          if (t >= DUR) { window.setTime(DUR); usePlayer.setState({ phase: 'done' }) }   // freeze on the letter
+          else window.setTime(t)
+        }
+        raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
     }
     return () => { cancelAnimationFrame(raf); delete window.setTime }
   }, [advance, scene, camera])
@@ -114,8 +128,10 @@ export function ReelCamera() {
   return null
 }
 
-/** titles for the reel (DOM, over the canvas) */
+/** titles, play gate and the end-of-reel letter (DOM, over the canvas) */
 export function ReelOverlay() {
+  const phase = usePlayer((s) => s.phase)
+  const play = usePlayer((s) => s.play)
   const sh = '0 2px 22px rgba(60,20,0,.45), 0 1px 3px rgba(0,0,0,.25)'
   return (
     <div id="reel-ov" style={{ position: 'fixed', left: 0, right: 0, top: 0, height: CODE ? SCENE_H : '100%', overflow: 'hidden', pointerEvents: 'none', color: '#fff', textAlign: 'center' }}>
@@ -126,7 +142,35 @@ export function ReelOverlay() {
         <div style={{ font: '600 clamp(32px, 7vw, 50px)/1.02 "Cormorant Garamond"' }}>she loves flowers…</div>
         <div style={{ font: 'italic 500 clamp(20px, 4.4vw, 31px)/1.15 "Cormorant Garamond"', marginTop: 12 }}>so I coded her a garden<br />that never wilts</div>
       </div>
-      <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 22 : 300, left: 0, right: 0, font: '600 17px Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@kkchetan3-web</div>
+      {/* the letter — rises right after the fireflies finish writing, then holds */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: CODE ? 76 : 'clamp(76px, 11vh, 132px)', display: 'flex', justifyContent: 'center' }}>
+        <div id="r-letter" style={{ position: 'relative', opacity: 0, visibility: 'hidden', maxWidth: 'min(620px, 88vw)' }}>
+          <p>{LETTER}</p>
+          <span className="l-sign">{LETTER_SIGN}</span>
+          {/* always in the DOM in the browser (space reserved — no layout jump); revealed when the reel ends. Omitted from ?render so the MP4 card has no phantom gap */}
+          {!RENDER && (
+            <button type="button" className={phase === 'done' ? 'pill on' : 'pill'} id="r-again" onClick={play} disabled={phase !== 'done'} aria-label="Bloom again — replay the reel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6" fill="none" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" fill="none" /></svg>
+              <span>bloom again</span>
+            </button>
+          )}
+        </div>
+      </div>
+      <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 22 : 28, left: 0, right: 0, font: '600 17px Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@kkchetan3-web</div>
+      {/* playful play gate — hidden while the reel runs, never shown to the MP4 exporter */}
+      {!RENDER && (
+        <div id="r-gate" className={phase === 'idle' ? '' : 'off'} aria-hidden={phase !== 'idle'} onClick={play}>
+          <button type="button" id="r-play" disabled={phase !== 'idle'} aria-label="Play the garden reel">
+            <span className="ring r1" aria-hidden="true" />
+            <span className="ring r2" aria-hidden="true" />
+            <svg className="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12z" /></svg>
+            <span className="spark s1" aria-hidden="true" />
+            <span className="spark s2" aria-hidden="true" />
+            <span className="spark s3" aria-hidden="true" />
+          </button>
+          <span className="gate-label">let it bloom</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -146,4 +190,11 @@ export function updateOverlay(t) {
   clock.style.opacity = sm(5, 6, t) * 0.85 * (1 - sm(15.5, 16.5, t))
   const title = node('r-title'), shade = node('r-shade')
   if (title) title.style.opacity = shade.style.opacity = sm(0.05, 0.45, t) * (1 - sm(5.2, 6.0, t))
+  const letter = node('r-letter')
+  if (letter) {
+    const k = sm(19.7, 20.9, t)   // pops up right after the last firefly lands "my love"
+    letter.style.opacity = k
+    letter.style.visibility = k < 0.01 ? 'hidden' : 'visible'
+    letter.style.transform = `translateY(${(1 - k) * 26}px) scale(${0.94 + 0.06 * k})`
+  }
 }

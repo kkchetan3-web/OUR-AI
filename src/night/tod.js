@@ -9,14 +9,17 @@ export const tod = {
 }
 export const MOON = new THREE.Vector3(0.42, 0.3, -0.86).normalize()
 export const REEL = new URLSearchParams(window.location.search).has('reel')
+/** ?render: the MP4 exporter (render.py) drives the clock frame by frame */
+export const RENDER = new URLSearchParams(window.location.search).has('render')
 export const reel = { t: 0 }
 export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 // the colour grade turns daylight into moonlight with this tint (anything brighter than 1.0 keeps glowing)
 export const NIGHT_TINT = new THREE.Vector3(0.16, 0.2, 0.32)
 
-/** the 20 s reel timeline: aerial golden hour -> walk -> sunset -> blue hour -> night -> fireflies write "my love" */
-export const DUR = 20
+/** the reel timeline: aerial golden hour -> walk -> sunset -> blue hour -> night -> fireflies write "my love"
+ *  20 s of garden + ~4 s of hold so the end-of-reel letter can be read */
+export const DUR = 24
 export function todAt(t) {
   return { dusk: sm(5.5, 9.5, t) * (1 - sm(10.5, 13.5, t)), night: sm(10, 14, t), bloom: Math.max(0, t - 12.8) }
 }

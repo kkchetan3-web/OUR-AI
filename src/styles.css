@@ -67,9 +67,83 @@ canvas { display: block; touch-action: none; }
   .brand small { font-size: 11px; }
 }
 
+/* ---------- reel: play gate ---------- */
+#r-gate {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 26px;
+  pointer-events: auto; cursor: pointer;
+  transition: opacity 0.55s ease, visibility 0s;
+}
+#r-gate::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(55% 45% at 50% 46%, rgba(8, 14, 34, 0.5), rgba(8, 14, 34, 0.18) 55%, transparent 78%);
+}
+#r-gate.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.55s ease, visibility 0s linear 0.55s; }
+#r-play {
+  position: relative; width: clamp(104px, 16vh, 140px); aspect-ratio: 1; padding: 0; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  color: #fff; cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 14px 46px rgba(8, 16, 40, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s;
+  animation: gate-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s backwards;
+}
+#r-play:hover { transform: scale(1.07); background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.9); }
+#r-play:active { transform: scale(0.95); }
+#r-play:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+#r-play:disabled { cursor: default; }
+#r-play .tri { width: 36%; height: 36%; fill: #fff; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35)); }
+#r-play .ring {
+  position: absolute; inset: -7px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  animation: ring 2.6s ease-out infinite;
+}
+#r-play .ring.r2 { animation-delay: -1.3s; }   /* negative = already mid-cycle at first paint */
+#r-play .spark {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 10px 3px rgba(255, 240, 200, 0.85);
+  animation: spark 3s ease-in-out infinite;
+}
+#r-play .s1 { top: -14%; left: 10%; }
+#r-play .s2 { bottom: -8%; right: 4%; width: 5px; height: 5px; animation-delay: -1.9s; }
+#r-play .s3 { top: 28%; right: -15%; width: 6px; height: 6px; animation-delay: -0.8s; }
+.gate-label {
+  position: relative;   /* paint above the ::before scrim */
+  font: italic 500 clamp(21px, 3.4vh, 30px)/1.2 var(--serif);
+  color: rgba(255, 255, 255, 0.96); letter-spacing: 0.02em;
+  text-shadow: 0 2px 18px rgba(8, 14, 34, 0.6);
+  animation: gate-in 0.8s ease 0.5s backwards;
+}
+@keyframes gate-in { from { opacity: 0; transform: translateY(16px) scale(0.86); } to { opacity: 1; transform: none; } }
+@keyframes ring { 0% { transform: scale(0.92); opacity: 0.7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes spark { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* ---------- reel: end-of-reel letter ---------- */
+#r-letter {
+  text-align: center; padding: clamp(22px, 4vh, 38px) clamp(26px, 5vw, 46px);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(16, 26, 54, 0.6), rgba(8, 14, 34, 0.68));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 24px 70px rgba(4, 8, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+#r-letter p { margin: 0; font: italic 500 clamp(17px, 2.7vh, 23px)/1.62 var(--serif); color: rgba(255, 252, 245, 0.97); text-shadow: 0 1px 14px rgba(0, 0, 0, 0.4); }
+#r-letter .l-sign { display: block; margin-top: 0.55em; font: 400 clamp(26px, 4.4vh, 40px)/1.15 'Great Vibes', cursive; color: #ffe3ad; text-shadow: 0 2px 18px rgba(255, 190, 90, 0.35); }
+#r-again {
+  margin-top: clamp(16px, 2.5vh, 26px);
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.6s ease 0.3s, background 0.25s, border-color 0.25s, transform 0.15s;
+}
+#r-again.on { opacity: 1; visibility: visible; }
+
 @media (prefers-reduced-motion: reduce) {
   .dot { animation: none; }
   .pill { transition-duration: 0.01s; }
   .focus-card { transition-delay: 0s; transition-duration: 0.01s; }
   .scroll-hint { transition-duration: 0.01s; }
+  #r-gate, #r-gate.off { transition-duration: 0.01s; transition-delay: 0s; }
+  #r-play, .gate-label { animation: none; transition-duration: 0.01s; }
+  #r-play .ring, #r-play .spark { animation: none; }
+  #r-again, #r-again.on { transition-duration: 0.01s; transition-delay: 0s; }
 }

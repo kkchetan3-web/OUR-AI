@@ -35,6 +35,8 @@ This version adds/changes:
 - Code-quality changes (font import consolidation, DOM lookup caching, chunk splitting,
   removal of dev logging)
 - Documentation (README, this notice)
+- Reel playback: press-to-play gate, single-run 24 s timeline with "bloom again" replay,
+  and an end-of-reel letter that rises after the fireflies finish writing
 
 ## Third-party dependencies
 

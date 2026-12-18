@@ -1,6 +1,6 @@
 # 🌸 Her Garden 3D
 
-**A 20-second 3D reel and an interactive garden, made entirely with code** — React + Three.js (React Three Fiber).
+**A 24-second 3D reel and an interactive garden, made entirely with code** — React + Three.js (React Three Fiber).
 
 She loves flowers… so here is a garden that never wilts:
 
@@ -15,7 +15,7 @@ Made by **[@kkchetan3-web](https://github.com/kkchetan3-web)** — see [NOTICE](
 ## Features
 
 - **Interactive garden** (`/`) — cinematic intro flight, scroll / arrow-key / touch journey along a path, cursor-lean camera, click any flower to inspect it (name + Latin name), synthesized nature ambience (no audio files), fullscreen mode.
-- **The reel** (`?reel`) — a deterministic 20-second day-to-night timeline that loops by itself: aerial spiral, golden hour, sunset, moonrise, fireflies writing in the sky.
+- **The reel** (`?reel`) — a deterministic 24-second day-to-night timeline with a press-to-play gate: aerial spiral, golden hour, sunset, moonrise, fireflies writing in the sky, then a letter at the end.
 - **Code-reel layout** (`?reel&code`) — the scene on top, a self-typing code editor underneath (great for screen recording).
 - **Quality tiers** — `?q=low | medium | high` scales grass, flowers, shadows and post-processing for slower machines.
 - **Reduced motion** — honours `prefers-reduced-motion` across all UI transitions.
@@ -47,11 +47,11 @@ Then open one of these in Chrome:
 
 | Link | What you see |
 |---|---|
-| http://localhost:5173/?reel&code | the reel exactly as posted: garden on top, code typing below |
-| http://localhost:5173/?reel | the reel full screen, no code editor |
+| http://localhost:5173/?reel&code | press play → the reel exactly as posted: garden on top, code typing below |
+| http://localhost:5173/?reel | press play → the reel full screen, no code editor |
 | http://localhost:5173/ | the interactive garden: scroll to walk, click a flower |
 
-The reel plays by itself and loops every 20 seconds.
+Press **let it bloom** to start the reel — it plays once (24 seconds) and ends with a letter; press **bloom again** to watch it again.
 Add `&q=medium` or `&q=low` if your laptop is slow, e.g. `http://localhost:5173/?reel&code&q=medium`.
 
 ### Scripts
@@ -70,7 +70,10 @@ Add `&q=medium` or `&q=low` if your laptop is slow, e.g. `http://localhost:5173/
 |---|---|
 | The words the fireflies write | `src/night/FireflyHearts.jsx`, `text = 'my love'` |
 | The POV title at the start | `src/night/Reel.jsx`, `ReelOverlay` |
+| The letter at the end | `src/night/Reel.jsx`, `LETTER` / `LETTER_SIGN` |
+| The play-button label | `src/night/Reel.jsx`, `.gate-label` ("let it bloom") |
 | Day/night timing, colours | `src/night/tod.js` (`todAt`) |
+| The reel length | `src/night/tod.js`, `DUR` (keep `FPS, DUR` in `render.py` in sync) |
 | The camera move (spiral, orbits) | `src/night/Reel.jsx`, `camPose` |
 | The code that types under the video | `src/night/CodeEditor.jsx`, `SNIPS` |
 | The flowers | `public/night/daynight-atlas.png` (each flower: day image + night twin) |
@@ -86,7 +89,7 @@ playwright install chromium
 python render.py
 ```
 
-You get `her_garden_reel.mp4` (1080×1920, 30 fps).
+You get `her_garden_reel.mp4` (1080×1920, 30 fps). The exporter caches frames in `frames/` — delete that folder after changing the code or timeline so everything re-renders (a `frames/.meta` stamp already clears it automatically when `FPS`/`DUR` change).
 
 ## Project structure
 
